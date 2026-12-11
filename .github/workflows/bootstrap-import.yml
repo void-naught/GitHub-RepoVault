@@ -1,0 +1,41 @@
+
+name: Bootstrap RepoVault source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate and extract archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="RepoVault-bootstrap-0.1.0-alpha.1.zip"
+          test -f "$ARCHIVE"
+          unzip -t "$ARCHIVE"
+          mkdir -p /tmp/rv-import
+          unzip -q "$ARCHIVE" -d /tmp/rv-import
+          test -f /tmp/rv-import/RepoVault/go.mod
+          test -f /tmp/rv-import/RepoVault/README.md
+          cp -a /tmp/rv-import/RepoVault/. .
+
+      - name: Commit project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f RepoVault-bootstrap-0.1.0-alpha.1.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Bootstrap RepoVault source"
+            git push
+          fi
