@@ -1,4 +1,3 @@
-
 name: Bootstrap RepoVault source
 
 on:
@@ -25,6 +24,7 @@ jobs:
           unzip -q "$ARCHIVE" -d /tmp/rv-import
           test -f /tmp/rv-import/RepoVault/go.mod
           test -f /tmp/rv-import/RepoVault/README.md
+          rm -rf /tmp/rv-import/RepoVault/.github
           cp -a /tmp/rv-import/RepoVault/. .
 
       - name: Commit project files
