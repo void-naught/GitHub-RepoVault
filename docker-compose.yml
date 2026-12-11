@@ -1,0 +1,51 @@
+name: repovault
+services:
+  repovault:
+    image: ghcr.io/void-naught/github-repovault:0.1.0-alpha.1
+    container_name: repovault
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    ports:
+      - "8787:8080"
+    environment:
+      REPOVAULT_LISTEN: ":8080"
+      REPOVAULT_DATA_DIR: /data
+      REPOVAULT_WEB_DIR: /app/web
+      TZ: ${TZ}
+    volumes:
+      - /DATA/AppData/$AppID/data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/repovault", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+x-casaos:
+  id: io.github.void-naught.repovault
+  main: repovault
+  title:
+    en_US: RepoVault
+  tagline:
+    en_US: Your local-first repository library
+  description:
+    en_US: Local-first GitHub repository library, favourites and release manager.
+  icon: https://raw.githubusercontent.com/void-naught/RepoVault/main/assets/icon.svg
+  index: /
+  port_map: "8787"
+  scheme: http
+  category: Developer
+  architectures:
+    - amd64
+    - arm64
+  author: void-naught
+  developer: void-naught
+  version: "0.1.0-alpha.1"
+  website: https://github.com/void-naught/GitHub-RepoVault
+  repo: https://github.com/void-naught/GitHub-RepoVault
